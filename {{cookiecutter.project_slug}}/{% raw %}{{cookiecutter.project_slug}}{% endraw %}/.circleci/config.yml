@@ -163,11 +163,15 @@ workflows:
               only:
                 - main
     jobs:
-      - build
+      - build:
+          context:
+            - codecov
       - quality
   quality:
     jobs:
       - quality
   build:
     jobs:
-      - build
+      - build:
+          context:
+            - codecov
