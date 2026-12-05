@@ -81,9 +81,19 @@ gem_dependencies: .bundle/config
 Gemfile.lock.installed: Gemfile vendor/.keep
 	touch Gemfile.lock.installed
 
+# Compiled gems load only in the Ruby install that built them, yet when
+# .envrc sets BUNDLE_PATH, every Ruby 3.3.x shares
+# vendor/bundle/ruby/3.3.0, so a different .ruby-version reinstalls
+# vendor/bundle from scratch.
 vendor/.keep: Gemfile.lock .ruby-version
+	if ! cmp -s .ruby-version vendor/bundle/.ruby-version; \
+	then \
+	  rm -fr vendor/bundle; \
+	fi
 	make gem_dependencies
 	bundle install
+	mkdir -p vendor/bundle
+	cp .ruby-version vendor/bundle/.ruby-version
 	touch vendor/.keep
 
 bundle_install: Gemfile.lock.installed ## Install Ruby dependencies
