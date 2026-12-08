@@ -368,10 +368,7 @@ ensure_python_versions() {
 
   for ver in $python_versions
   do
-    # A pyenv install killed partway leaves a version that `pyenv versions`
-    # lists but that has no bin/, the directory `pyenv install
-    # --skip-existing` checks, so only bin/ shows the install finished.
-    if [ ! -d "$(pyenv root)/versions/${ver}/bin" ]; then
+    if ! contains "${installed_python_versions}"$'\n' "${ver}"$'\n'; then
       echo "Installing Python version $ver - existing versions: $installed_python_versions"
       ensure_python_build_requirements
 
