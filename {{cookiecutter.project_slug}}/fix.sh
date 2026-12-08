@@ -396,12 +396,11 @@ ensure_python_versions() {
 
       if [ "$(uname)" == Darwin ]
       then
-        if [ -z "${HOMEBREW_OPENSSL_PREFIX:-}" ]
-        then
-          HOMEBREW_OPENSSL_PREFIX="$(brew --prefix openssl)"
-        fi
+        # python-build picks the OpenSSL each Python version supports; an
+        # OpenSSL include path in CFLAGS would win over that choice, and
+        # openssl@4 headers break the ssl module of Pythons before 3.14.
         pyenv_install() {
-          CFLAGS="-I/usr/local/opt/zlib/include -I/usr/local/opt/bzip2/include -I${HOMEBREW_OPENSSL_PREFIX}/include" LDFLAGS="-L/usr/local/opt/zlib/lib -L/usr/local/opt/bzip2/lib -L${HOMEBREW_OPENSSL_PREFIX}/lib" pyenv install --skip-existing "$@"
+          CFLAGS="-I/usr/local/opt/zlib/include -I/usr/local/opt/bzip2/include" LDFLAGS="-L/usr/local/opt/zlib/lib -L/usr/local/opt/bzip2/lib" pyenv install --skip-existing "$@"
         }
 
         major_minor="$(cut -d. -f1-2 <<<"${ver}")"
