@@ -108,7 +108,12 @@ fi
 export IN_COOKIECUTTER_PROJECT_UPGRADER=1
 UPGRADER_ARGS=(-p true -u "${TEMPLATE_UPGRADE_BRANCH}")
 [ -f "${CONTEXT_FILE}" ] && UPGRADER_ARGS=(-c "${CONTEXT_FILE}" "${UPGRADER_ARGS[@]}")
-if ! cookiecutter_project_upgrader "${UPGRADER_ARGS[@]}"; then
+UPGRADER_LOG="${MAKE_DIR}/cookiecutter_project_upgrader.log"
+if ! cookiecutter_project_upgrader "${UPGRADER_ARGS[@]}" 2>&1 | tee "${UPGRADER_LOG}"; then
+  if ! grep -qx 'Error: No changes found' "${UPGRADER_LOG}"; then
+    >&2 echo "error: cookiecutter_project_upgrader failed"
+    exit 1
+  fi
   if ! git rev-parse --verify "${TEMPLATE_BRANCH}" &>/dev/null; then
     >&2 echo "error: upgrader failed and ${TEMPLATE_BRANCH} is missing"
     exit 1

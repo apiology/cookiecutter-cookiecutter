@@ -51,6 +51,10 @@ if __name__ == '__main__':
     #
     run(['make', 'build-typecheck'])  # update from bundle updates
     run(['git', 'add', '-A'])
+    if os.environ.get('IN_COOKIECUTTER_PROJECT_UPGRADER', '0') == '1':
+        # The upgrader bakes into a --no-checkout worktree, and Overcommit
+        # hashes plugin contents only once tracked: sign after staging.
+        run(['bundle', 'exec', 'overcommit', '--sign', 'pre-commit'])
     run(['bundle', 'exec', 'git', 'commit', '--allow-empty', '-m',
          'reformat'])
 
