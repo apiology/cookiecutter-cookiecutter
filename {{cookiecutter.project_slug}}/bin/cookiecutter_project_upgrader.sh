@@ -51,7 +51,19 @@ cleanup_prepare() {
   [ -d "${GIT_DIR_PATH}/cookiecutter" ] && rm -rf "${GIT_DIR_PATH}/cookiecutter"
 }
 
-trap cleanup_prepare EXIT
+# A failed bake leaves its Overcommit signatures in the shared git config,
+# and the hooks uninstalled above: restore both for this checkout.
+on_exit() {
+  local status=$?
+  cleanup_prepare
+  if [ "${status}" -ne 0 ]; then
+    bin/overcommit --install || true
+    bin/overcommit --sign
+    bin/overcommit --sign pre-commit
+  fi
+}
+
+trap on_exit EXIT
 
 mkdir -p "${MAKE_DIR}"
 
